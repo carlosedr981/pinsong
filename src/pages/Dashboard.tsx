@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Clock, LogOut, Shield, MessageSquare, Users, Wallet, BarChart3, CheckCircle2, Sun, Moon } from "lucide-react";
+import { Clock, LogOut, Shield, MessageSquare, Users, Wallet, BarChart3, CheckCircle2, Sun, Moon, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -221,13 +222,40 @@ export default function Dashboard() {
             {user && profile && <AvatarUpload userId={user.id} currentAvatarUrl={avatarUrl} fullName={profile.full_name} onAvatarUpdate={(url) => { setAvatarUrl(url); refetchProfile(); }} />}
             <div className="min-w-0"><p className="text-primary-foreground/80 text-sm">Olá,</p><p className="truncate text-sm font-semibold text-primary-foreground sm:text-base">{profile?.full_name || "Funcionário"}</p></div>
           </div>
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
-            <Button variant="ghost" size="icon" aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"} title={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><span className="sr-only">{theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}</span>{theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</Button>
-            {userProfile && <ProfileEditDialog profile={userProfile} onSave={handleProfileSave} />}
-            <Button variant="ghost" size="sm" aria-label="Meu Dashboard" onClick={() => navigate("/my-dashboard")} className="h-10 gap-1.5 px-2 text-primary-foreground hover:bg-primary-foreground/10"><BarChart3 className="h-5 w-5 shrink-0" /><span className="hidden sm:inline">Meu progresso</span></Button>
-            <Button variant="ghost" size="icon" aria-label="Tickets" onClick={() => navigate("/tickets")} className="relative h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><MessageSquare className="h-5 w-5" />{unreadCount > 0 && <Badge className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center border-0 bg-destructive p-0 text-[10px]">{unreadCount > 9 ? "9+" : unreadCount}</Badge>}</Button>
-            {isAdmin && <Button variant="ghost" size="icon" aria-label="Administração" onClick={() => navigate("/admin")} className="h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><Shield className="h-5 w-5" /></Button>}
-            <Button variant="ghost" size="icon" aria-label="Sair" onClick={signOut} className="h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><LogOut className="h-5 w-5" /></Button>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="hidden items-center gap-0.5 sm:flex sm:gap-2">
+              <Button variant="ghost" size="icon" aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"} title={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10">{theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</Button>
+              {userProfile && <ProfileEditDialog profile={userProfile} onSave={handleProfileSave} />}
+              <Button variant="ghost" size="sm" aria-label="Meu Dashboard" onClick={() => navigate("/my-dashboard")} className="h-10 gap-1.5 px-2 text-primary-foreground hover:bg-primary-foreground/10"><BarChart3 className="h-5 w-5 shrink-0" /><span>Meu progresso</span></Button>
+              <Button variant="ghost" size="icon" aria-label="Tickets" onClick={() => navigate("/tickets")} className="relative h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><MessageSquare className="h-5 w-5" />{unreadCount > 0 && <Badge className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center border-0 bg-destructive p-0 text-[10px]">{unreadCount > 9 ? "9+" : unreadCount}</Badge>}</Button>
+              {isAdmin && <Button variant="ghost" size="icon" aria-label="Administração" onClick={() => navigate("/admin")} className="h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><Shield className="h-5 w-5" /></Button>}
+              <Button variant="ghost" size="icon" aria-label="Sair" onClick={signOut} className="h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><LogOut className="h-5 w-5" /></Button>
+            </div>
+            <div className="sm:hidden">
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Abrir menu" className="h-11 w-11 text-primary-foreground hover:bg-primary-foreground/10">
+                    <Menu className="h-7 w-7" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[ min(86vw, 320px) ] sm:max-w-[320px]">
+                  <SheetHeader className="text-left">
+                    <SheetTitle>Menu</SheetTitle>
+                  </SheetHeader>
+                  <div className="mt-6 flex flex-col gap-2">
+                    {userProfile && <div className="flex items-center justify-between rounded-lg border p-3"><span className="text-sm font-medium">Meu perfil</span><ProfileEditDialog profile={userProfile} onSave={handleProfileSave} /></div>}
+                    <Button variant="ghost" className="h-12 justify-start gap-3" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+                      {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+                      {theme === "dark" ? "Modo claro" : "Modo escuro"}
+                    </Button>
+                    <Button variant="ghost" className="h-12 justify-start gap-3" onClick={() => navigate("/my-dashboard")}><BarChart3 className="h-5 w-5" />Meu progresso</Button>
+                    <Button variant="ghost" className="h-12 justify-start gap-3" onClick={() => navigate("/tickets")}><MessageSquare className="h-5 w-5" />Tickets{unreadCount > 0 && <Badge className="ml-auto">{unreadCount > 9 ? "9+" : unreadCount}</Badge>}</Button>
+                    {isAdmin && <Button variant="ghost" className="h-12 justify-start gap-3" onClick={() => navigate("/admin")}><Shield className="h-5 w-5" />Administração</Button>}
+                    <Button variant="ghost" className="mt-2 h-12 justify-start gap-3 text-destructive hover:text-destructive" onClick={signOut}><LogOut className="h-5 w-5" />Sair</Button>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
         </div>
         <div className="text-center"><div className="mb-2 flex items-center justify-center gap-2"><Clock className="h-5 w-5 text-primary-foreground/80" /><span className="text-sm text-primary-foreground/80">Hora Atual</span></div><p className="text-4xl font-bold tracking-normal text-primary-foreground sm:text-5xl">{format(currentTime, "HH:mm:ss")}</p><p className="mt-1 px-2 text-sm capitalize text-primary-foreground/80 sm:text-base">{format(currentTime, "EEEE, dd 'de' MMMM", { locale: ptBR })}</p></div>
