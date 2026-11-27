@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Clock, LogOut, Shield, MessageSquare, Users, Wallet, BarChart3, CheckCircle2 } from "lucide-react";
+import { Clock, LogOut, Shield, MessageSquare, Users, Wallet, BarChart3, CheckCircle2, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
 import { AvatarUpload } from "@/components/AvatarUpload";
 import { ProfileEditDialog } from "@/components/ProfileEditDialog";
@@ -44,6 +45,7 @@ export default function Dashboard() {
   const [pendingReceipt, setPendingReceipt] = useState<{ url: string; ids: string[]; paidAt: string; amount: number } | null>(null);
   const [receiptLoading, setReceiptLoading] = useState(false);
   const { user, profile, signOut, refetchProfile } = useAuth();
+  const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { unreadCount } = useTicketNotifications(isAdmin);
@@ -220,6 +222,7 @@ export default function Dashboard() {
             <div className="min-w-0"><p className="text-primary-foreground/80 text-sm">Olá,</p><p className="truncate text-sm font-semibold text-primary-foreground sm:text-base">{profile?.full_name || "Funcionário"}</p></div>
           </div>
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
+            <Button variant="ghost" size="icon" aria-label={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"} title={theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><span className="sr-only">{theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}</span>{theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</Button>
             {userProfile && <ProfileEditDialog profile={userProfile} onSave={handleProfileSave} />}
             <Button variant="ghost" size="sm" aria-label="Meu Dashboard" onClick={() => navigate("/my-dashboard")} className="h-10 gap-1.5 px-2 text-primary-foreground hover:bg-primary-foreground/10"><BarChart3 className="h-5 w-5 shrink-0" /><span className="hidden sm:inline">Meu progresso</span></Button>
             <Button variant="ghost" size="icon" aria-label="Tickets" onClick={() => navigate("/tickets")} className="relative h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><MessageSquare className="h-5 w-5" />{unreadCount > 0 && <Badge className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center border-0 bg-destructive p-0 text-[10px]">{unreadCount > 9 ? "9+" : unreadCount}</Badge>}</Button>
