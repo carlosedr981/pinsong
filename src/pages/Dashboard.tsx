@@ -238,7 +238,7 @@ export default function Dashboard() {
                     <Menu className="h-7 w-7" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-[ min(86vw, 320px) ] sm:max-w-[320px]">
+                <SheetContent side="right" className="w-[min(86vw,320px)] sm:max-w-[320px]">
                   <SheetHeader className="text-left">
                     <SheetTitle>Menu</SheetTitle>
                   </SheetHeader>
