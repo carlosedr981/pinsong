@@ -6,6 +6,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     /* Primary - Modern Indigo/Blue */
     --primary: 224 76% 48%;
     --primary-foreground: 0 0% 100%;
@@ -77,6 +78,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 224 71% 4%;
     --foreground: 220 20% 98%;
 
