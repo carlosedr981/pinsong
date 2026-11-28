@@ -148,14 +148,14 @@ export function ProfileEditDialog({ profile, onSave, controlledOpen, onControlle
           <User className="h-5 w-5" />
         </Button>
       </DialogTrigger>}
-      <DialogContent className="flex max-h-[min(90dvh,800px)] w-[calc(100vw-1rem)] max-w-[425px] flex-col overflow-hidden p-0 sm:w-full">
+      <DialogContent className="!fixed !left-0 !top-0 !h-[100dvh] !max-h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 !rounded-none flex min-h-0 flex-col overflow-hidden p-0 sm:!left-[50%] sm:!top-[50%] sm:!h-auto sm:!max-h-[min(90dvh,800px)] sm:!w-[calc(100vw-2rem)] sm:!max-w-[425px] sm:!-translate-x-1/2 sm:!-translate-y-1/2 sm:!rounded-lg">
         <div className="shrink-0 border-b bg-background px-5 pb-3 pt-5 sm:px-6">
 
         <DialogHeader className="sticky top-0 bg-background pt-2 pb-4 z-10">
           <DialogTitle>Editar Meu Perfil</DialogTitle>
         </DialogHeader>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6" style={{ WebkitOverflowScrolling: "touch" }}>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-6" style={{ WebkitOverflowScrolling: "touch", minHeight: 0 }}>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
