@@ -45,11 +45,21 @@ export default function Dashboard() {
   const [personalFinancial, setPersonalFinancial] = useState({ receivable: 0, pending: 0, firstReceivable: 0, firstPending: 0, secondReceivable: 0, secondPending: 0 });
   const [pendingReceipt, setPendingReceipt] = useState<{ url: string; ids: string[]; paidAt: string; amount: number } | null>(null);
   const [receiptLoading, setReceiptLoading] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+  const [openProfileAfterMenu, setOpenProfileAfterMenu] = useState(false);
   const { user, profile, signOut, refetchProfile } = useAuth();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const { toast } = useToast();
   const { unreadCount } = useTicketNotifications(isAdmin);
+
+  useEffect(() => {
+    if (!mobileMenuOpen && openProfileAfterMenu) {
+      setProfileDialogOpen(true);
+      setOpenProfileAfterMenu(false);
+    }
+  }, [mobileMenuOpen, openProfileAfterMenu]);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -195,6 +205,7 @@ export default function Dashboard() {
 
   return (
     <>
+      {userProfile && <ProfileEditDialog profile={userProfile} onSave={handleProfileSave} controlledOpen={profileDialogOpen} onControlledOpenChange={setProfileDialogOpen} hideTrigger />}
       <Dialog open={!!pendingReceipt} onOpenChange={() => {}}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg" onEscapeKeyDown={(event) => event.preventDefault()} onPointerDownOutside={(event) => event.preventDefault()}>
           <DialogHeader>
@@ -232,7 +243,7 @@ export default function Dashboard() {
               <Button variant="ghost" size="icon" aria-label="Sair" onClick={signOut} className="h-10 w-10 text-primary-foreground hover:bg-primary-foreground/10"><LogOut className="h-5 w-5" /></Button>
             </div>
             <div className="sm:hidden">
-              <Sheet>
+              <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
                   <Button variant="ghost" size="icon" aria-label="Abrir menu" className="h-11 w-11 text-primary-foreground hover:bg-primary-foreground/10">
                     <Menu className="h-7 w-7" />
@@ -243,7 +254,7 @@ export default function Dashboard() {
                     <SheetTitle>Menu</SheetTitle>
                   </SheetHeader>
                   <div className="mt-6 flex flex-col gap-2">
-                    {userProfile && <div className="flex items-center justify-between rounded-lg border p-3"><span className="text-sm font-medium">Meu perfil</span><ProfileEditDialog profile={userProfile} onSave={handleProfileSave} /></div>}
+                    {userProfile && <Button variant="ghost" className="h-12 justify-start gap-3" onClick={() => { setOpenProfileAfterMenu(true); setMobileMenuOpen(false); }}><Users className="h-5 w-5" />Meu perfil</Button>}
                     <Button variant="ghost" className="h-12 justify-start gap-3" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
                       {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
                       {theme === "dark" ? "Modo claro" : "Modo escuro"}
