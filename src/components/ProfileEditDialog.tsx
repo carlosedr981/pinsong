@@ -52,10 +52,18 @@ interface Profile {
 interface ProfileEditDialogProps {
   profile: Profile;
   onSave: () => void;
+  controlledOpen?: boolean;
+  onControlledOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }
 
-export function ProfileEditDialog({ profile, onSave }: ProfileEditDialogProps) {
-  const [open, setOpen] = useState(false);
+export function ProfileEditDialog({ profile, onSave, controlledOpen, onControlledOpenChange, hideTrigger = false }: ProfileEditDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (nextOpen: boolean) => {
+    if (controlledOpen === undefined) setInternalOpen(nextOpen);
+    onControlledOpenChange?.(nextOpen);
+  };
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
 
@@ -129,19 +137,25 @@ export function ProfileEditDialog({ profile, onSave }: ProfileEditDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+      {!hideTrigger && <DialogTrigger asChild>
         <Button
+          type="button"
           variant="ghost"
           size="icon"
+          aria-label="Editar meu perfil"
           className="text-primary-foreground hover:bg-primary-foreground/10"
         >
           <User className="h-5 w-5" />
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
+      </DialogTrigger>}
+      <DialogContent className="flex max-h-[min(90dvh,800px)] w-[calc(100vw-1rem)] max-w-[425px] flex-col overflow-hidden p-0 sm:w-full">
+        <div className="shrink-0 border-b bg-background px-5 pb-3 pt-5 sm:px-6">
+
         <DialogHeader className="sticky top-0 bg-background pt-2 pb-4 z-10">
           <DialogTitle>Editar Meu Perfil</DialogTitle>
         </DialogHeader>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6" style={{ WebkitOverflowScrolling: "touch" }}>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
@@ -292,6 +306,7 @@ export function ProfileEditDialog({ profile, onSave }: ProfileEditDialogProps) {
             </DialogFooter>
           </form>
         </Form>
+        </div>
       </DialogContent>
     </Dialog>
   );
