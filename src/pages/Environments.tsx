@@ -33,6 +33,7 @@ export default function Environments() {
   const [saving, setSaving] = useState(false);
   const [fortnightRevenue, setFortnightRevenue] = useState<Record<string, string>>({});
   const [fortnightCosts, setFortnightCosts] = useState<Record<string, number>>({});
+  const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
   const [savingFinanceEnv, setSavingFinanceEnv] = useState<string | null>(null);
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
@@ -70,6 +71,7 @@ export default function Environments() {
         .is("environment_id", null);
       if (globalAdminError) throw globalAdminError;
       const globalAdminIds = new Set((globalAdminRoles || []).map((role: { user_id: string }) => role.user_id));
+      setIsGlobalAdmin(!!user?.id && globalAdminIds.has(user.id));
 
       const { data: scheduleRows, error: scheduleError } = await supabase.from("work_schedules").select("environment_id,employee_id,daily_rate,date").gte("date", format(periodStart, "yyyy-MM-dd")).lte("date", format(periodEnd, "yyyy-MM-dd"));
       if (scheduleError) throw scheduleError;
@@ -268,6 +270,22 @@ export default function Environments() {
           <div className="bg-muted/50 rounded-lg p-3"><div className="flex items-center justify-between mb-2"><div className="flex items-center gap-2"><Shield className="h-4 w-4 text-primary" /><span className="text-sm font-medium">Administradores</span></div><Button variant="ghost" size="sm" className="h-7 text-xs" onClick={e => { e.stopPropagation(); setSelectedEnvForAdmin(env); setAdminEmail(""); setAdminDialogOpen(true); }}><UserPlus className="h-3 w-3 mr-1" />Adicionar</Button></div>{!env.admins || env.admins.length === 0 ? <p className="text-xs text-muted-foreground">Nenhum administrador definido</p> : <div className="space-y-1">{env.admins.map(admin => <div key={admin.id} className="flex items-center gap-2 p-1.5 bg-background rounded"><Avatar className="h-6 w-6"><AvatarImage src={admin.profile.avatar_url || undefined} /><AvatarFallback className="text-xs">{admin.profile.full_name.slice(0, 2).toUpperCase()}</AvatarFallback></Avatar><div className="flex-1 min-w-0"><p className="text-xs font-medium truncate">{admin.profile.full_name}</p><p className="text-xs text-muted-foreground truncate">{admin.profile.email}</p></div><Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-destructive" onClick={e => { e.stopPropagation(); handleRemoveAdmin(admin.id, admin.profile.full_name); }}><X className="h-3 w-3" /></Button></div>)}</div>}</div>
           <div><p className="text-sm font-medium mb-2">Funcionários</p>{getEnvironmentEmployees(env.id).length === 0 ? <p className="text-sm text-muted-foreground text-center py-4">Nenhum funcionário neste ambiente</p> : <div className="space-y-2">{getEnvironmentEmployees(env.id).map(emp => { const initials = emp.full_name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase(); return <div key={emp.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 cursor-pointer" onClick={() => { setSelectedEmployee(emp); setSelectedEnvId(env.id); setAssignDialogOpen(true); }}><Avatar className="h-8 w-8"><AvatarImage src={emp.avatar_url || undefined} /><AvatarFallback className="text-xs">{initials}</AvatarFallback></Avatar><div className="flex-1 min-w-0"><p className="text-sm font-medium truncate">{emp.full_name}</p><p className="text-xs text-muted-foreground truncate">{emp.email}</p></div><Button variant="ghost" size="sm" className="text-xs">Alterar</Button></div>; })}</div>}</div>
         </CardContent></CollapsibleContent></Collapsible></Card>)}
+        {isGlobalAdmin && environments.length > 0 && (() => {
+          const totalRevenue = environments.reduce((sum, env) => sum + Number(fortnightRevenue[env.id] ?? env.fortnightly_revenue ?? 0), 0);
+          const totalEmployeeCosts = environments.reduce((sum, env) => sum + Number(fortnightCosts[env.id] || 0), 0);
+          const totalFreeBalance = totalRevenue - totalEmployeeCosts;
+          return <Card className="border-0 shadow-md border-l-4 border-l-primary overflow-hidden">
+            <CardContent className="p-4 space-y-3">
+              <div className="flex items-center gap-2"><Wallet className="h-5 w-5 text-primary" /><div><CardTitle className="text-base">Saldo livre total</CardTitle><p className="text-xs text-muted-foreground">Soma de todos os ambientes nesta quinzena</p></div></div>
+              <p className={cn("text-3xl font-bold tracking-tight", totalFreeBalance < 0 ? "text-destructive" : "text-primary")}>{money(totalFreeBalance)}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-muted/60 p-3"><p className="text-xs text-muted-foreground">Recebimento total</p><p className="text-sm font-semibold">{money(totalRevenue)}</p></div>
+                <div className="rounded-lg bg-muted/60 p-3"><p className="text-xs text-muted-foreground">A pagar a funcionários</p><p className="text-sm font-semibold">{money(totalEmployeeCosts)}</p></div>
+              </div>
+              <p className="text-xs text-muted-foreground">Inclui todos os ambientes, mesmo quando a lista está filtrada. As escalas do administrador global não são descontadas.</p>
+            </CardContent>
+          </Card>;
+        })()}
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}><DialogContent className="sm:max-w-[400px]"><DialogHeader><DialogTitle>{editingEnv ? "Editar Ambiente" : "Novo Ambiente"}</DialogTitle></DialogHeader><div className="space-y-4 py-4"><div className="space-y-2"><Label htmlFor="envName">Nome do Ambiente</Label><Input id="envName" placeholder="Ex: Empresa ABC" value={envName} onChange={e => setEnvName(e.target.value)} />{envName && <p className="text-xs text-muted-foreground">Código: <span className="font-mono">{generateSlug(envName)}</span></p>}</div></div><DialogFooter><Button variant="outline" onClick={() => setDialogOpen(false)}>Cancelar</Button><Button onClick={handleSaveEnvironment} disabled={saving}>{saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{editingEnv ? "Salvar" : "Criar"}</Button></DialogFooter></DialogContent></Dialog>
